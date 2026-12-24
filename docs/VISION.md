@@ -39,7 +39,7 @@
 
 ## 相关项目 / Related projects
 
-> 更全的导航仓库：[awesome-ai-camera](https://github.com/z8z88x/awesome-ai-camera) · 机型适配表（一台相机一份 JSON）：[device-profiles](https://github.com/z8z88x/device-profiles)
+> 更全的导航仓库：[awesome-ai-camera](https://github.com/ai-camera-assistant/awesome-ai-camera) · 机型适配表（一台相机一份 JSON）：[device-profiles](https://github.com/ai-camera-assistant/device-profiles)
 
 | 项目 | 品牌 | 平台 | 说明 |
 |---|---|---|---|
@@ -62,7 +62,7 @@
 - **加一个终端**：iOS / 桌面 / 固件…
 - **优化 AI 层**：prompt、场景预设、手动项建议质量、配方库
 - **补协议**：USB 写槽位、备份恢复、写 live look…
-- 在 [Issues](https://github.com/z8z88x/fuji-ai-assistant/issues) 或 [Discussions](https://github.com/z8z88x/fuji-ai-assistant/discussions) 里认领
+- 在 [Issues](https://github.com/ai-camera-assistant/fuji-ai-assistant/issues) 或 [Discussions](https://github.com/ai-camera-assistant/fuji-ai-assistant/discussions) 里认领
 
 ## 许可
 
