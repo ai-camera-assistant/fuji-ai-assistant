@@ -68,6 +68,8 @@ zgrimz/fujifilm-ptp-reference · maam00/fujikit · petabyt/libfuji (MIT) · gkoh
 
 **PolyForm Noncommercial 1.0.0**（见 [LICENSE](LICENSE)）：**禁止任何商业用途**（包括公司内部商用、AI 训练/评估/蒸馏）；个人学习、研究、非商业爱好可用，修改/再分发需保留同一许可。商用请先联系作者取得授权（双授权）。source-available，非 OSI 开源。非官方项目，与 FUJIFILM 无关；使用风险自负。
 
+**商业授权咨询**：[提一个 issue](https://github.com/ai-camera-assistant/fuji-ai-assistant/issues/new?template=commercial-license.md)
+
 ## 历史 / History
 
 这个项目是从一个 **PC 端 Web 控制台** 长出来的：PC Python + 浏览器 → WebView 壳 app → 现在的原生 app。

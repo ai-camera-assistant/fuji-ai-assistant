@@ -48,3 +48,5 @@ zgrimz/fujifilm-ptp-reference · maam00/fujikit · petabyt/libfuji (MIT) · gkoh
 ## ライセンス
 
 **PolyForm Noncommercial 1.0.0**（[LICENSE](LICENSE)）：**商業利用を禁止**（社内利用、AI 学習/評価/蒸留を含む）。個人・研究・非商業利用は無料、再配布は同一ライセンスを維持。商業利用は作者への連絡が必要（デュアルライセンス）。source-available（OSI オープンソースではありません）。非公式プロジェクト、FUJIFILM とは無関係。自己責任でご利用ください。
+
+**商業利用の問い合わせ**：[issue を立てる](https://github.com/ai-camera-assistant/fuji-ai-assistant/issues/new?template=commercial-license.md)
