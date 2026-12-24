@@ -29,7 +29,7 @@ A fully on-phone Fujifilm remote-control + AI tuning app: **BLE-triggered camera
 ## Setup
 
 Tap **连接设置 / Connection settings**: SSID and password can stay empty (read from BLE); BLE device name defaults to `fujiapp`.
-For AI: **AI 设置 / AI settings** → Base URL / Model / API Key (stored locally in SharedPreferences only; `allowBackup="false"`, not backed up to the cloud; use an https Base URL — http is only for local models and sends the key in cleartext).
+For AI: **AI 设置 / AI settings** → Base URL / Model / API Key (stored locally in SharedPreferences only, encrypted with AES-256-GCM via the Android Keystore; `allowBackup="false"`, not backed up to the cloud; use an https Base URL — http is only for local models and sends the key in cleartext).
 
 ## Build
 

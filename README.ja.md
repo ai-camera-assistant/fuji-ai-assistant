@@ -29,7 +29,7 @@
 ## 使い方
 
 **「连接设置」（接続設定）**：SSID とパスワードは空欄可（BLE から自動取得）、BLE 名は既定で `fujiapp`。
-AI 用：**「AI 设置」（AI 設定）** に Base URL / Model / API Key を入力（端末内 SharedPreferences にのみ保存。`allowBackup="false"` のためクラウドバックアップされません。Base URL は https 推奨、http はローカルモデル用で Key は平文送信になります）。
+AI 用：**「AI 设置」（AI 設定）** に Base URL / Model / API Key を入力（端末内 SharedPreferences にのみ保存、Android Keystore の AES-256-GCM で暗号化。`allowBackup="false"` のためクラウドバックアップされません。Base URL は https 推奨、http はローカルモデル用で Key は平文送信になります）。
 
 ## ビルド
 

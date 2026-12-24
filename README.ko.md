@@ -29,7 +29,7 @@
 ## 설정
 
 **「连接设置」(연결 설정)**: SSID와 비밀번호는 비워 둘 수 있음(BLE 자동 읽기), BLE 이름 기본값 `fujiapp`.
-AI: **「AI 设置」(AI 설정)** → Base URL / Model / API Key(기기 로컬 SharedPreferences에만 저장. `allowBackup="false"`라 클라우드 백업 안 됨. https Base URL 권장, http는 로컬 모델 전용이며 Key가 평문 전송됨).
+AI: **「AI 设置」(AI 설정)** → Base URL / Model / API Key(기기 로컬 SharedPreferences에만 저장, Android Keystore AES-256-GCM 암호화. `allowBackup="false"`라 클라우드 백업 안 됨. https Base URL 권장, http는 로컬 모델 전용이며 Key가 평문 전송됨).
 
 ## 빌드
 

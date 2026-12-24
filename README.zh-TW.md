@@ -29,7 +29,7 @@
 ## 設定
 
 首次使用點 **「連接設定」**：SSID / 密碼可留空（自動從 BLE 讀取），BLE 名稱預設 `fujiapp`。
-AI 用：**「AI 設定」** 填 Base URL / Model / API Key（只存手機本地 SharedPreferences；已設 `allowBackup="false"` 不參與系統雲端備份；建議用 https 的 Base URL，http 僅本地模型可用且 Key 會明文傳輸）。
+AI 用：**「AI 設定」** 填 Base URL / Model / API Key（只存手機本地 SharedPreferences，用 Android Keystore 的 AES-256-GCM 加密；已設 `allowBackup="false"` 不參與系統雲端備份；建議用 https 的 Base URL，http 僅本地模型可用且 Key 會明文傳輸）。
 
 ## 建置
 
