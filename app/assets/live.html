@@ -1,0 +1,502 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>富士 X-T5 实时取景</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0c10;--panel:#141920;--panel2:#1c232d;--line:rgba(255,255,255,.08);--txt:#e9eef5;--mut:#8d9aab;--acc:#2dd4bf;--blue:#4c8dff;--red:#f0555c;--r:16px}
+html{background:var(--bg)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--txt);background:radial-gradient(900px 480px at 50% -160px,#16222e 0%,rgba(10,12,16,0) 70%),var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:14px}
+header{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:rgba(10,12,16,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+h1{font-size:15px;font-weight:600;margin:0 6px 0 0;letter-spacing:.2px;white-space:nowrap}
+h1::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#5b6773;margin-right:7px;vertical-align:1px}
+h1.on::before{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+button{appearance:none;border:1px solid rgba(76,141,255,.35);background:rgba(76,141,255,.16);color:#cfe0ff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;transition:transform .12s ease,filter .15s ease,opacity .15s;line-height:1.25}
+button:hover{filter:brightness(1.15)}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4;pointer-events:none}
+button.rec{background:rgba(240,85,92,.16);border-color:rgba(240,85,92,.4);color:#ffc7cb}
+header button{padding:6px 12px;font-size:12.5px}
+header a{color:#8ec5ff;font-size:12.5px;text-decoration:none;padding:6px 4px}
+#status{font-size:12px;color:#9aa5b1}
+#meta{font-size:11.5px;color:var(--mut);margin-left:auto}
+#wrap{width:100%;max-width:960px;margin:0 auto;padding:14px 14px 4px;display:flex;flex-direction:column;align-items:center}
+#view{width:100%;aspect-ratio:4/3;max-height:58vh;background:#000;border-radius:var(--r);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px var(--line)}
+#view img{max-width:100%;max-height:100%;display:block}
+#hint{font-size:11px;color:#65707c;margin:8px 0 0;letter-spacing:.2px}
+#panel{display:grid;grid-template-columns:1fr;gap:8px;padding:2px 14px 0;width:100%;max-width:960px;margin:0 auto}
+.ctl{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.ctl span{flex:0 0 auto;color:var(--mut);font-size:12px;letter-spacing:.3px;min-width:64px;white-space:nowrap}
+.ctl button{width:38px;height:34px;padding:0;border-radius:11px;background:var(--panel2);border:1px solid var(--line);color:#dfe6ee;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ctl b{flex:1;text-align:center;color:#fff;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.ctl select{flex:1;min-width:0;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px}
+#aiwrap{padding:12px 14px 28px;max-width:960px;margin:0 auto;width:100%;font-size:13px;color:#c9d3dd}
+#aiwrap details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px 12px;margin-bottom:10px}
+#aiwrap summary{cursor:pointer;color:#a9c8ff;font-weight:600;list-style:none;padding:2px 0}
+#aiwrap summary::-webkit-details-marker{display:none}
+#aiwrap summary::before{content:"▸ ";color:#55707f}
+#aiwrap details[open] summary::before{content:"▾ "}
+.airow{margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#aiwrap input,#aiwrap textarea,#aiwrap select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:13px}
+#aiwrap textarea{width:100%;resize:vertical}
+.aihint{font-size:11px;color:#6b7a8a;line-height:1.6}
+#ai_out{white-space:pre-wrap;font-size:12px;line-height:1.65;color:#9fd6ff;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 13px;margin:8px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#ai_out:empty{display:none}
+#aiwrap .chip{background:rgba(76,141,255,.14)!important;color:#a9c8ff!important;border:1px solid rgba(76,141,255,.3);border-radius:999px!important;padding:4px 11px!important;font-size:12px!important}
+#aiwrap .chip.sc{background:rgba(45,212,191,.12)!important;color:#7fe3bf!important;border-color:rgba(45,212,191,.3)}
+#basebar{max-width:960px;width:100%;margin:8px auto 0;padding:0 14px;display:flex;gap:8px;align-items:flex-start}
+#basestat{flex:1;min-width:0;font-size:12px;color:#a9b7c7;line-height:1.75;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#basestat .bi{display:inline-block;white-space:nowrap;margin-right:10px}
+#basebar button{padding:6px 11px;font-size:11.5px;flex:none}
+#frmmodal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:99}
+#frmmodal.on{display:flex}
+#frmmodal img{max-width:96vw;max-height:84vh;border-radius:10px}
+#frmmodal .frmtip{color:#9aa5b1;font-size:12px;margin-top:10px}
+#pv{display:none;max-width:100%;max-height:62vh;border-radius:14px;background:#000;object-fit:contain;margin:0 auto}
+@media (max-width:620px){
+  header{padding:8px 10px;gap:6px}
+  h1{font-size:14px}
+  header button{padding:5px 10px;font-size:12px}
+  #wrap{padding:10px 10px 4px}
+  #panel{padding:2px 10px 0}
+  #aiwrap{padding:10px 10px 24px}
+  #basebar{padding:0 10px}
+  #aiwrap input{max-width:100%}
+  #aiwrap select{max-width:100%}
+  button{white-space:normal}
+  #hint{text-align:center}
+}
+</style></head><body>
+<header>
+<h1>富士 X-T5 实时取景</h1>
+<a href="/album" onclick="return goAlbum(event)" style="color:#7ac0ff;font-size:13px;margin-right:6px">相册 →</a>
+<button id="btnConnect" onclick="connectCam()">连接相机（遥控）</button>
+<button id="btnShot" class="rec" onclick="shot()" disabled>拍照</button>
+<button id="btnRecap" onclick="recap()" disabled>恢复取景</button>
+<button onclick="showFrame()">当前帧</button>
+<button id="btnDisc" onclick="discCam()" style="background:#374151">断开连接</button>
+<span id="status">未连接</span>
+<span id="meta"></span>
+</header>
+<div id="wrap">
+<div id="view"><div id="ph" style="color:#93a0ad;font-size:13px;line-height:1.8;text-align:center;padding:0 16px">点「连接相机」：蓝牙触发(04 00 遥控) → 连相机热点 → 握手 → 实时取景<br>（约 1-2 分钟）</div><img id="img" style="display:none"></div>
+<div id="hint">实时取景画面约 640×480 JPEG，约 3-8 fps</div>
+</div>
+<div id="panel">
+<div class="ctl"><span>快门</span><button id="shM" onclick="step('902c',0)">−</button><b id="v_shutter">—</b><button id="shP" onclick="step('902c',1)">+</button></div>
+<div class="ctl"><span>光圈</span><button onclick="step('902d',0)">−</button><b id="v_ap">—</b><button onclick="step('902d',1)">+</button></div>
+<div class="ctl"><span>曝光补偿</span><button id="ecM" onclick="step('902e',0)">−</button><b id="v_ec">—</b><button id="ecP" onclick="step('902e',1)">+</button></div>
+<div class="ctl"><span>胶片模拟</span><select id="sel_fs" onchange="setFs(this.value)"></select></div>
+</div>
+<div id="basebar"><div id="basestat"></div><button onclick="reBase()">↺ 重设基准</button></div>
+<div id="aiwrap">
+<details id="aiconf">
+<summary>AI 设置（绑定大模型 API）</summary>
+<div class="airow">Base URL <input id="ai_base" size="46" placeholder="https://api.deepseek.com"></div>
+<div class="airow">API Key <input id="ai_key" type="password" size="46" placeholder="（已保存则留空）"></div>
+<div class="airow">Model <input id="ai_model" size="28" placeholder="deepseek-chat"></div>
+<div class="airow">AI 判图来源 <select id="ai_src"><option value="live">取景器实时帧（快，约 10–30 秒）</option><option value="photo">现拍一张原图（慢，约 2.5 分钟，最准）</option></select></div>
+<div class="airow"><label><input type="checkbox" id="ab_on"> 启用基准参数</label>：快门 <input id="ab_sh" size="7" placeholder="1/125"> 光圈 <input id="ab_ap" size="4" placeholder="4"> ISO <input id="ab_iso" size="5" placeholder="125"> 白平衡 <select id="ab_wb"></select> 胶片模拟 <select id="ab_fs"></select> <button onclick="blFromCam()">用当前相机值</button></div>
+<div class="aihint">基准参数：每次 AI 分析前先自动把相机设回这些值再拍/取帧 → AI 每次看到的画面都在同一基准下，更好判断。AI 返回的是最终绝对设定值（会直接应用）。</div>
+<div class="airow">风格提示词 <textarea id="ai_style" rows="2" cols="60" placeholder="例如：日系清新低饱和；或：赛博朋克夜景、高对比"></textarea></div>
+<div class="airow" id="styles"></div>
+<div class="airow">拍摄场景（可选）<input id="ai_scene" size="46" placeholder="如：星空银河；不选则由 AI 按风格判断"></div>
+<div class="airow">镜头（可选，EXIF 读不到时手填）<input id="ai_lens" size="34" placeholder="如 XF35mmF1.4 R"></div>
+<div class="airow" id="scenes"></div>
+<div class="airow"><button onclick="getEnv()">📍 定位并获取环境（天气/日落/太阳方位/月相）</button><span id="env_stat"></span></div>
+<div class="airow"><button onclick="saveAi()">保存 AI 设置</button><span id="ai_cfgmsg"></span></div>
+<div class="aihint">常用：DeepSeek → https://api.deepseek.com ｜ 通义千问 → https://dashscope.aliyuncs.com/compatible-mode/v1 ｜ 智谱 → https://open.bigmodel.cn/api/paas/v4 ｜ Moonshot → https://api.moonshot.cn/v1 ｜ OpenAI → https://api.openai.com/v1</div>
+</details>
+<div class="airow"><button id="btnAi" onclick="aiRun()" disabled>🤖 AI 一键调参（现拍一张 → 分析 → 调好）</button><span id="ai_stat"></span></div>
+<div class="airow"><button id="btnPhoneCam" onclick="startPhoneCam()">📷 手机取景（app 内摄像头）</button><button id="btnPhoneSnap" onclick="snapPhone()" style="display:none" class="rec">拍照给 AI</button><span id="phone_stat"></span></div>
+<video id="pv" playsinline muted></video>
+<canvas id="cv" style="display:none"></canvas>
+<div class="aihint">用手机摄像头在 app 内取景（不离开 app，相机连接不会断）→ 点「拍照给 AI」→ 让 AI 判断光线/色温/明暗并给相机参数（连上相机时自动应用）。</div>
+<div id="dialhint" class="aihint"></div>
+<pre id="ai_out"></pre>
+</div>
+<div id="frmmodal" onclick="this.classList.remove('on')"><img id="frmimg" alt=""><div class="frmtip">点任意处关闭</div></div>
+
+<script>
+async function j(u,opt){let r=await fetch(u,opt);return await r.json()}
+let IMG=document.getElementById('img');
+function attach(){
+  let h=document.querySelector('h1');if(h)h.classList.add('on');
+  IMG.src='/stream?t='+Date.now();IMG.style.display='block';
+  document.getElementById('ph').style.display='none';
+  document.getElementById('btnShot').disabled=false;
+  document.getElementById('btnRecap').disabled=false;
+  let ba=document.getElementById('btnAi');if(ba)ba.disabled=false;
+}
+async function discCam(){
+  try{
+    let r=await j('/api/disconnect');
+    let st=document.getElementById('status');
+    st.textContent=r.ok?'已断开连接':'断开失败'; st.style.color='';
+    let im=document.getElementById('img'); if(im){im.src='';im.style.display='none';}
+    let ph=document.getElementById('ph'); if(ph)ph.style.display='block';
+    document.getElementById('btnShot').disabled=true;
+    document.getElementById('btnRecap').disabled=true;
+    let ba=document.getElementById('btnAi');if(ba)ba.disabled=true;
+    let h=document.querySelector('h1');if(h)h.classList.remove('on');
+  }catch(e){}
+}
+async function connectCam(){
+  let b=document.getElementById('btnConnect');b.disabled=true;
+  document.getElementById('status').textContent='连接中…（触发蓝牙→连热点→握手→遥控设置）';
+  let r=await j('/api/connect?mode=live');
+  if(r.ok){
+    document.getElementById('status').textContent='已连接，等待画面…';
+    document.getElementById('status').style.color='#79e0c0';
+    attach();
+  } else {
+    document.getElementById('status').textContent='连接失败: '+r.msg;
+    document.getElementById('status').style.color='#ffb4a2';
+  }
+  b.disabled=false;
+  return r;
+}
+let autoSw=false;
+function escH(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function showBase(b){
+  let el=document.getElementById('basestat'); if(!el)return;
+  if(!b||!b.items){el.innerHTML='';return;}
+  let h='<b style="color:#7fe3bf">目标基准</b> ';
+  h+=(b.items||[]).map(function(it){
+      return '<span class="bi" style="color:'+(it.ok?'#7fe3bf':'#ffb4a2')+'">'+(it.ok?'✓':'✗')+' '+escH(it.name)+' '+escH(it.want)+(it.ok?'':'（现 '+escH(it.now)+'）')+'</span>';
+  }).join('');
+  if(b.guide&&b.guide.length) h+='<div style="color:#ffd47a">'+b.guide.map(function(x){return '▶ '+escH(x);}).join('<br>')+'</div>';
+  if(b.mean!=null) h+='<div style="color:#7f8c99">取景画面均值 '+b.mean+'</div>';
+  el.innerHTML=h;
+}
+async function reBase(){try{let r=await j('/api/baseline');showBase(r);loadState();document.getElementById('status').style.color='';document.getElementById('status').textContent='已重设基准';}catch(e){}}
+function syncStatus(){j('/api/status').then(s=>{
+  if(s.base)showBase(s.base);
+  if(s.connected && s.mode==='gallery'){ return; /* 相册连接中：等用户在相册页点确认切回 */ }
+  let e=document.getElementById('status');
+  if(s.connected){
+    if(e.textContent!=='已连接'){e.textContent='已连接';e.style.color='#79e0c0';}
+    let im=document.getElementById('img');
+    if(im&&String(im.src).indexOf('/stream')<0)attach();
+    document.getElementById('btnShot').disabled=false;
+    document.getElementById('btnRecap').disabled=false;
+    let ba=document.getElementById('btnAi');if(ba)ba.disabled=false;
+  } else if(e.textContent==='已连接'){e.textContent='未连接';e.style.color='';}
+}).catch(()=>{});}
+function goAlbum(ev){
+  ev.preventDefault();
+  if(confirm('进相册要先断开当前相机连接、按「相册模式」重新连接相机（约 30-60 秒）。继续吗？')){
+    try{localStorage.setItem('fuji_auto','gallery');}catch(e){}
+    location.href='/album';
+  }
+  return false;
+}
+syncStatus();setInterval(syncStatus,2500);
+try{if(localStorage.getItem('fuji_auto')==='live'){localStorage.removeItem('fuji_auto');connectCam();}}catch(e){}
+async function shot(){
+  let r=await j('/api/shot');
+  document.getElementById('status').textContent=r.ok?'已拍照 ('+r.msg+')':'拍照失败: '+r.msg;
+}
+async function recap(){
+  document.getElementById('status').textContent='恢复取景…';
+  let r=await j('/api/recapture');
+  document.getElementById('status').textContent=(r.ok?'已恢复取景':'恢复失败')+' '+JSON.stringify(r.diag||{});
+}
+const FS={1:'Provia',2:'Velvia',3:'Astia',4:'黑白',5:'棕褐',6:'Pro Neg Hi',7:'Pro Neg Std',8:'黑白+Y',9:'黑白+R',10:'黑白+G',11:'Classic Chrome',12:'ACROS',13:'ACROS Ye',14:'ACROS R',15:'ACROS G',16:'Eterna',17:'Classic Neg',18:'Eterna BB',19:'Nostalgic Neg',20:'Reala Ace'};
+const WBS=[[2,'自动'],[4,'日光'],[6,'白炽灯'],[32769,'荧光灯1'],[32770,'荧光灯2'],[32771,'荧光灯3'],[32774,'阴影'],[32778,'水下'],[32779,'色温K'],[32780,'自定义1'],[32781,'自定义2'],[32782,'自定义3']];
+(function(){let wb=document.getElementById('ab_wb');if(wb){WBS.forEach(function(x){let o=document.createElement('option');o.value=x[0];o.textContent=x[1];wb.appendChild(o);});}
+ let fs=document.getElementById('ab_fs');if(fs){for(let i=1;i<=20;i++){let o=document.createElement('option');o.value=i;o.textContent=i+'. '+(FS[i]||i);fs.appendChild(o);}}})();
+async function blFromCam(){
+  try{let r=await j('/api/state');let ev=r.ev||{};
+   if(ev['d240']!=null)document.getElementById('ab_sh').value=fmtSh(ev['d240']);
+   if(ev['5007']!=null)document.getElementById('ab_ap').value=(ev['5007']/100);
+   if(ev['d02a']!=null)document.getElementById('ab_iso').value=(ev['d02a']<0x80000000?String(ev['d02a']):'auto');
+   if(ev['5005']!=null)document.getElementById('ab_wb').value=String(ev['5005']);
+   if(ev['d001']!=null)document.getElementById('ab_fs').value=String(ev['d001']);
+   document.getElementById('ab_on').checked=true;
+   saveAi();
+  }catch(e){}
+}
+(function(){let s=document.getElementById('sel_fs');for(let i=1;i<=20;i++){let o=document.createElement('option');o.value=i;o.textContent=i+'. '+(FS[i]||('模式'+i));s.appendChild(o);}})();
+function fmtAp(v){return v?('f/'+(v/100).toFixed(1)):'—'}
+function fmtEc(v){if(v==null)return '—';let x=v/1000;return (x>0?'+':'')+x.toFixed(2)+' EV'}
+function fmtSh(v){if(v==null)return '—';if(v>=0x80000000){let n=(v-0x80000000)/1000;if(n>=1){return n==Math.round(n)?('1/'+n):('1/'+n)}return (1/n).toFixed(1)+'s'}let s=v/1000;return (s==Math.round(s)?s:s.toFixed(1))+'s'}
+function applyState(ev){
+  if(!ev)return;
+  if(ev['d240']!=null)document.getElementById('v_shutter').textContent=fmtSh(ev['d240']);else document.getElementById('v_shutter').textContent='A 自动';
+  let sm=document.getElementById('shM'),sp=document.getElementById('shP');
+  if(sm)sm.disabled=(ev['d240']==null); if(sp)sp.disabled=(ev['d240']==null);
+  if(ev['5007']!=null)document.getElementById('v_ap').textContent=fmtAp(ev['5007']);
+  if(ev['5010']!=null)document.getElementById('v_ec').textContent=fmtEc(ev['5010']);
+  if(ev['d001']!=null){let s=document.getElementById('sel_fs');if(document.activeElement!==s)s.value=ev['d001'];}
+  updateHints(ev);
+}
+function updateHints(ev){
+  let h=[];
+  if(ev['d240']==null)h.push('快门在 A 档（自动，相机决定）：这是基准状态；网页改不了快门，想手动就把它拨离 A。');
+  if(ev['5010']==null)h.push('⚠ 曝光补偿：当前模式下相机不上报（d212 无 5010），网页调不了；把曝光补偿拨盘从 C 档拨到 −3~+3 档（或换快门拨盘档位）。');
+  let em=document.getElementById('ecM'),ep=document.getElementById('ecP');
+  if(em)em.disabled=(ev['5010']==null); if(ep)ep.disabled=(ev['5010']==null);
+  h.push('🔧 只能手动：焦距/变焦（镜头变焦环）、对焦（对焦环 / AF 对焦点）、构图取景；镜头光圈环在 A 档时，光圈由相机决定。');
+  let d=document.getElementById('dialhint');if(d)d.innerHTML=h.map(x=>'<div>'+x+'</div>').join('');
+}
+const STYLES=[
+ ['自然通透','自然、通透、色彩真实，符合大众审美'],
+ ['日系清新','日系清新：低饱和、高亮度、青蓝阴影，通透干净'],
+ ['胶片复古','胶片复古：暖调、轻微褪色、细腻颗粒，Classic Chrome 氛围'],
+ ['黑白纪实','黑白纪实：高对比、强光影、突出质感'],
+ ['街头抓拍','街头快照：高反差、冷调、硬光，决定性瞬间'],
+ ['夜景霓虹','夜景霓虹：高饱和、蓝紫品红、强反差，赛博朋克感'],
+ ['人像柔美','人像：柔和自然光、肤色暖通透、浅景深背景虚化'],
+ ['美食暖调','美食：暖调、高饱和、明亮干净，突出食物质感'],
+ ['秋日暖色','秋日：金黄橙红、温暖逆光'],
+ ['蓝调时刻','蓝调时刻：暮色蓝紫、暖色灯点缀、氛围感'],
+ ['极简冷调','极简冷调：低饱和、留白、冷蓝灰']];
+(function(){let d=document.getElementById('styles');if(!d)return;
+ STYLES.forEach(function(it){let b=document.createElement('button');b.textContent=it[0];
+  b.className='chip';
+  b.onclick=function(){document.getElementById('ai_style').value=it[1];};
+  d.appendChild(b);});})();
+const SCENES=[
+ ['星空/银河','星空银河：大光圈 f/2.8、长曝光 15–25s、ISO 3200、手动对焦无穷远、避开光污染'],
+ ['日落/日出','日出日落：逆光暖调、剪影/半剪影、小光圈 f/8–11、低 ISO 100–200'],
+ ['夜景城市','城市夜景：f/5.6–8、2–8s、ISO 200–800、低噪点、霓虹层次'],
+ ['蓝调时刻','蓝调时刻：天空蓝紫与暖灯对比、f/8、1–4s、ISO 200'],
+ ['车轨','车轨光绘：f/11–16、4–15s、ISO 100'],
+ ['流水/瀑布','流水瀑布：慢门 0.5–2s 丝滑水流、小光圈 f/16、ISO 100'],
+ ['烟花','烟花：f/8–11、1–4s、ISO 100–200、手动对焦'],
+ ['人像','人像：f/1.8–2.8 浅景深、眼部对焦、柔和光线'],
+ ['街头','街头纪实：f/4–5.6、1/250 以上、随手抓拍'],
+ ['风光','风光：f/8–11、低 ISO、广角构图'],
+ ['美食/静物','美食静物：f/2.8–4、侧逆光、暖调'],
+ ['微距','微距：f/5.6–8、近距离手动对焦'],
+ ['森林/薄雾','森林薄雾：冷绿调、f/8、长焦压缩、薄雾逆光'],
+ ['雪景','雪景：加 0.7–1 EV 曝光补偿、冷调、高光别过曝'],
+ ['海边','海边：f/8–16、1/500 凝固浪花 或 1s 丝滑'],
+ ['宠物/动物','宠物：连拍、1/500 以上、f/2.8–4'],
+ ['月亮','月亮：长焦、ISO 64–100、f/8–11、1/125（月亮很亮）'],
+ ['极简/建筑','极简建筑：几何线条、f/8、低饱和']];
+(function(){let d=document.getElementById('scenes');if(!d)return;
+ SCENES.forEach(function(it){let b=document.createElement('button');b.textContent=it[0];
+  b.className='chip sc';
+  b.onclick=function(){document.getElementById('ai_scene').value=it[1];};
+  d.appendChild(b);});})();
+function envShow(e){
+  let sun=e.sun||{},mo=e.moon||{},q=e.weather_code;
+  document.getElementById('env_stat').textContent=
+    (e.temp!=null?e.temp+'°C ':'')+'云量'+(e.cloud!=null?e.cloud+'%':'?')+
+    ' · 日出'+String(e.sunrise||'').slice(11,16)+' 日落'+String(e.sunset||'').slice(11,16)+
+    ' · 太阳高度'+sun.elevation+'° 方位'+sun.azimuth+'° · 月相'+mo.name+' 照亮'+mo.illum+'% （AI 提示已带上）';
+}
+function getEnv(){
+  let st=document.getElementById('env_stat');
+  if(!navigator.geolocation){st.textContent='此浏览器不支持定位';return;}
+  st.textContent='定位中…（请在浏览器弹窗里允许位置权限）';
+  navigator.geolocation.getCurrentPosition(async function(pos){
+    let lat=pos.coords.latitude.toFixed(4),lon=pos.coords.longitude.toFixed(4);
+    st.textContent='已定位 '+lat+','+lon+'，查询天气…';
+    try{let r=await j('/api/env?lat='+lat+'&lon='+lon);
+      if(!r.ok){st.textContent='失败 '+r.msg;return;}
+      envShow(r.env);
+    }catch(err){st.textContent='请求失败 '+err;}
+  },function(err){st.textContent='定位失败/被拒绝: '+err.message;},
+  {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+}
+async function loadState(){try{let r=await j('/api/state');if(r.ev)applyState(r.ev);}catch(e){}}
+function showFrame(){let m=document.getElementById('frmmodal');document.getElementById('frmimg').src='/last.jpg?t='+Date.now();m.classList.add('on');}
+async function step(op,val){
+  try{let r=await j('/api/step?op='+op+'&val='+val);if(r.ev)applyState(r.ev);
+    let st=document.getElementById('status');
+    if(r.rc==='2001'){st.style.color='';st.textContent=op+' '+r.rc;}
+    else{
+      st.style.color='#ffb4a2';
+      let why='该参数当前不可调（rc '+r.rc+'）';
+      if(op==='902e')why='曝光补偿调不了：把机身上的曝光补偿拨盘从 C 档拨到 −3~+3 档（或把快门拨盘换档）';
+      if(op==='902c')why='快门调不了：快门拨盘在 A 档时网页改不了，把拨盘拨到具体速度';
+      if(op==='902d')why='光圈调不了：镜头光圈环拨杆在 A 档，拨到光圈图标侧';
+      st.textContent=why;
+    }
+  }
+  catch(e){document.getElementById('status').textContent='step err';}
+}
+async function setFs(v){
+  let r=await j('/api/setprop?prop=0xd001&val='+v+'&size=2');if(r.ev)applyState(r.ev);
+  document.getElementById('status').textContent='胶片模拟 → '+(FS[v]||v)+' ('+r.rc+')';
+}
+setInterval(loadState,2500);
+let AI_T=null;
+async function loadAiCfg(){
+  try{let c=await j('/api/ai/config');
+    document.getElementById('ai_base').value=c.base_url||'';
+    document.getElementById('ai_model').value=c.model||'';
+    document.getElementById('ai_style').value=c.style||'';
+    document.getElementById('ai_scene').value=c.scene||'';
+    document.getElementById('ai_lens').value=c.lens||'';
+    document.getElementById('ai_src').value=c.src||'photo';
+    let bl=c.baseline||{};
+    document.getElementById('ab_on').checked=!!(bl&&Object.keys(bl).length);
+    document.getElementById('ab_sh').value=(bl.shutter!=null?bl.shutter:'');
+    document.getElementById('ab_ap').value=(bl.aperture!=null?bl.aperture:'');
+    document.getElementById('ab_iso').value=(bl.iso!=null?bl.iso:'');
+    if(bl.white_balance!=null)document.getElementById('ab_wb').value=String(bl.white_balance);
+    if(bl.film_sim!=null)document.getElementById('ab_fs').value=String(bl.film_sim);
+    document.getElementById('ai_cfgmsg').textContent=c.has_key?'（已保存 Key）':'';
+    if(c.env&&c.env.temp!=null)envShow(c.env);
+  }catch(e){}
+}
+async function saveAi(){
+  let body={base_url:document.getElementById('ai_base').value.trim(),
+            model:document.getElementById('ai_model').value.trim(),
+            style:document.getElementById('ai_style').value,
+            scene:document.getElementById('ai_scene').value,
+            lens:document.getElementById('ai_lens').value,
+            src:document.getElementById('ai_src').value};
+  if(document.getElementById('ab_on').checked){
+    let bl={};
+    let sh=document.getElementById('ab_sh').value.trim(); if(sh)bl.shutter=sh;
+    let ap=parseFloat(document.getElementById('ab_ap').value); if(ap)bl.aperture=ap;
+    let iso=parseInt(document.getElementById('ab_iso').value); if(iso)bl.iso=iso;
+    bl.white_balance=parseInt(document.getElementById('ab_wb').value)||2;
+    bl.film_sim=parseInt(document.getElementById('ab_fs').value)||1;
+    body.baseline=bl;
+  } else body.baseline={};
+  let k=document.getElementById('ai_key').value.trim(); if(k) body.api_key=k;
+  let r=await fetch('/api/ai/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
+  document.getElementById('ai_cfgmsg').textContent=r.ok?'已保存 ✓':'保存失败';
+  document.getElementById('ai_key').value='';
+  loadAiCfg();
+}
+  async function phoneSysChosen(inp){
+  let f=inp.files&&inp.files[0]; if(!f)return;
+  inp.value='';
+  let fr=new FileReader();
+  fr.onload=async function(){
+    let b64=String(fr.result).split(',')[1]||'';
+    await sendPhoneShot(b64);
+  };
+  fr.readAsDataURL(f);
+}
+let pvStream=null;
+async function startPhoneCam(){
+  let st=document.getElementById('phone_stat');
+  try{
+    pvStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440},aspectRatio:{ideal:4/3}},audio:false});
+    try{
+      let tr=pvStream.getVideoTracks()[0];
+      let cap=tr.getCapabilities?tr.getCapabilities():{};
+      if(cap.focusMode&&cap.focusMode.indexOf('continuous')>=0){await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}
+      window.__tr=tr; window.__cap=cap;
+    zmin=(cap.zoom&&cap.zoom.min)||1; zmax=(cap.zoom&&cap.zoom.max)||1; zcur=(tr.getSettings().zoom)||zmin;
+    let sg=tr.getSettings();
+    st.textContent='分辨率 '+sg.width+'x'+sg.height+(zmax>zmin?(' · 变焦 '+zcur.toFixed(1)+'x–'+zmax.toFixed(1)+'x（双指捏合）'):'')+' · 点画面对焦';
+    }catch(e){}
+    let v=document.getElementById('pv');v.srcObject=pvStream;v.style.display='block';
+    try{await v.play();}catch(e){}
+    document.getElementById('btnPhoneSnap').style.display='inline-block';
+    if(!st.textContent) st.textContent='取景中…';
+  }catch(e){st.textContent='打不开摄像头: '+e;}
+}
+function stopPhoneCam(){
+  try{if(pvStream){pvStream.getTracks().forEach(function(t){t.stop();});pvStream=null;}}catch(e){}
+  let v=document.getElementById('pv');if(v){v.style.display='none';v.srcObject=null;}
+  document.getElementById('btnPhoneSnap').style.display='none';
+}
+let zmin=1,zmax=1,zcur=1,pinchD=0,pinchBase=1;
+async function applyZoom(z){
+  try{ if(window.__tr){ await window.__tr.applyConstraints({advanced:[{zoom:z}]}); zcur=z; let st=document.getElementById('phone_stat'); if(st) st.textContent='变焦 '+z.toFixed(1)+'x'; } }catch(e){}
+}
+function __dist(t){let dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy);}
+(function(){
+  let v=document.getElementById('pv'); if(!v)return;
+  v.addEventListener('touchstart',function(e){ if(e.touches.length===2){pinchD=__dist(e.touches);pinchBase=zcur;} },{passive:true});
+  v.addEventListener('touchmove',function(e){ if(e.touches.length===2&&pinchD>0&&zmax>zmin){ let k=__dist(e.touches)/pinchD; let z=Math.max(zmin,Math.min(zmax,pinchBase*k)); applyZoom(z); e.preventDefault(); } },{passive:false});
+  v.addEventListener('touchend',function(e){ if(e.touches.length<2) pinchD=0; },{passive:true});
+  v.addEventListener('click',function(e){
+    try{ if(!window.__tr) return; let r=v.getBoundingClientRect();
+      let x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)), y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+      window.__tr.applyConstraints({advanced:[{pointOfInterest:{x:x,y:y}}]}).then(function(){ let st=document.getElementById('phone_stat'); if(st)st.textContent='已对焦 ('+x.toFixed(2)+','+y.toFixed(2)+')'; }).catch(function(){});
+    }catch(err){}
+  });
+})();
+function __blobToB64(b){return new Promise(function(res){let fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'');};fr.readAsDataURL(b);});}
+async function snapPhone(){
+  let v=document.getElementById('pv');
+  if(!v.videoWidth){document.getElementById('phone_stat').textContent='还没画面，稍等一下';return;}
+  let b64='';
+  try{
+    if(window.__tr && window.ImageCapture){
+      let blob=await new ImageCapture(window.__tr).takePhoto();
+      b64=await __blobToB64(blob);
+    }
+  }catch(e){}
+  if(!b64){
+    let c=document.getElementById('cv');c.width=v.videoWidth;c.height=v.videoHeight;
+    c.getContext('2d').drawImage(v,0,0);
+    b64=c.toDataURL('image/jpeg',0.85).split(',')[1];
+  }
+  stopPhoneCam();
+  await sendPhoneShot(b64);
+}
+async function sendPhoneShot(b64){
+  let st=document.getElementById('phone_stat');
+  st.textContent='手机照片分析中…（约 10-40 秒）';
+  document.getElementById('ai_out').textContent='';
+  try{
+    let r=await fetch('/api/ai/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image_b64:b64})}).then(r=>r.json());
+    if(!r.ok){st.textContent='失败: '+r.msg;return;}
+    st.textContent='完成 ✓ '+r.photo;
+    let lines=['AI 建议: '+((r.plan||{}).reason||'')];
+    for(const a of (r.applied||[]))lines.push('· '+a);
+    for(const h of ((r.plan||{}).manual_hints||[]))lines.push('📌 '+h);
+    document.getElementById('ai_out').textContent=lines.join('\n');
+    loadState();
+    if((!r.applied||!r.applied.length) && r.plan){
+      st.textContent='手机拍照时相机连接断了，正在自动重连相机并应用 AI 参数…（约 30-60 秒）';
+      try{
+        let c=await j('/api/connect?mode=live');
+        if(c.ok){
+          let a=await fetch('/api/ai/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r.plan)}).then(x=>x.json());
+          lines.push('—— 重连后自动应用 ——');
+          for(const x of (a.applied||[]))lines.push('· '+x);
+          document.getElementById('ai_out').textContent=lines.join('\n');
+          st.textContent='已重连并应用 ✓';
+          attach();loadState();
+        } else { st.textContent='AI 建议已出，但自动重连失败: '+c.msg; }
+      }catch(e){ st.textContent='AI 建议已出，自动重连异常 '+e; }
+    }
+  }catch(e){st.textContent='请求失败 '+e;}
+}
+async function aiRun(){
+  let b=document.getElementById('btnAi');b.disabled=true;
+  document.getElementById('ai_out').textContent='';
+  document.getElementById('ai_stat').textContent='AI 工作中…（取景器帧约 10–30 秒；现拍原图约 1–2 分钟）';
+  clearInterval(AI_T);
+  AI_T=setInterval(async()=>{try{let s=await j('/api/status');if(s.ai)document.getElementById('ai_stat').textContent=s.ai;}catch(e){}},1500);
+  try{
+    let r=await fetch('/api/ai/analyze',{method:'POST'}).then(r=>r.json());
+    clearInterval(AI_T);
+    if(!r.ok){document.getElementById('ai_stat').textContent='失败: '+r.msg;}
+    else{
+      document.getElementById('ai_stat').textContent='完成 ✓ 照片 '+r.photo;
+      let lines=['AI 建议: '+((r.plan||{}).reason||'')];
+      if(r.qset) lines.unshift('📷 机身画质设置(EXIF): '+r.qset);
+      for(const a of (r.applied||[]))lines.push('· '+a);
+      for(const h of ((r.plan||{}).manual_hints||[]))lines.push('📌 '+h);
+      document.getElementById('ai_out').textContent=lines.join('\n');
+      attach();loadState();
+    }
+  }catch(e){clearInterval(AI_T);document.getElementById('ai_stat').textContent='请求失败 '+e;}
+  b.disabled=false;
+}
+loadAiCfg();
+async function poll(){
+  try{
+    let s=await j('/api/status');
+    if(s.connected){
+      document.getElementById('meta').textContent='帧 '+s.seq+'  '+s.size+' B  '+(s.fps?s.fps.toFixed(1):'0')+' fps';
+    } else if(s.msg!=='idle'){
+      document.getElementById('meta').textContent=s.msg;
+    }
+  }catch(e){}
+}
+setInterval(poll,1000);
+</script></body></html>
