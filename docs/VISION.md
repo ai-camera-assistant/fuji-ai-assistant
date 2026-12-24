@@ -38,6 +38,8 @@
 
 ## 相关项目 / Related projects
 
+> 更全的导航仓库：[awesome-ai-camera](https://github.com/z8z88x/awesome-ai-camera) · 机型适配表（一台相机一份 JSON）：[device-profiles](https://github.com/z8z88x/device-profiles)
+
 | 项目 | 品牌 | 平台 | 说明 |
 |---|---|---|---|
 | [sarnau/sony-camera-protocol](https://github.com/sarnau/sony-camera-protocol) | Sony | PC (Python) | 逆向协议文档 + 客户端（BLE 触发、读 SSID、PTP/IP、RAW 下载） |
