@@ -559,7 +559,7 @@ public class MainActivity extends Activity {
         e1.setHint("相机热点 SSID（留空 = 自动从蓝牙读取）");
         e1.setText(sp.getString("ssid", ""));
         e2.setHint("热点密码（留空 = 自动从蓝牙读取）");
-        e2.setText(sp.getString("psk", ""));
+        e2.setText(Sec.dec(sp.getString("psk", "")));
         e3.setHint("BLE 设备名（默认 fujiapp）");
         e3.setText(sp.getString("iden", "fujiapp"));
         e1.setTextSize(12);
@@ -571,7 +571,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("连接设置").setView(l)
                 .setPositiveButton("保存", (d, i) -> {
                     sp.edit().putString("ssid", e1.getText().toString().trim())
-                            .putString("psk", e2.getText().toString().trim())
+                            .putString("psk", Sec.enc(e2.getText().toString().trim()))
                             .putString("iden", e3.getText().toString().trim()).apply();
                     Cam.reloadConn();
                     tvAiStat.setText("连接设置已保存");

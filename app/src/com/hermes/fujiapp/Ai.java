@@ -59,6 +59,23 @@ public class Ai {
 
     public static void init(Context c) {
         sp = c.getApplicationContext().getSharedPreferences("cfg", Context.MODE_PRIVATE);
+        try {
+            JSONObject c0 = cfg();
+            String k0 = c0.optString("api_key", "");
+            if (!k0.isEmpty() && !k0.startsWith("enc1:")) {
+                String e0 = Sec.enc(k0);             // 旧明文 → 加密迁移
+                if (e0 != null) { c0.put("api_key", e0); saveCfg(c0); }
+            }
+        } catch (Exception e) {
+        }
+    }
+
+    static String apiKey() {
+        try {
+            return Sec.dec(cfg().optString("api_key", ""));
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     static JSONObject cfg() {
@@ -85,7 +102,7 @@ public class Ai {
             o.put("src", c.optString("src", "photo"));
             o.put("baseline", c.optJSONObject("baseline") == null ? new JSONObject() : c.optJSONObject("baseline"));
             o.put("env", env == null ? new JSONObject() : env);
-            o.put("has_key", c.optString("api_key", "").length() > 0);
+            o.put("has_key", !apiKey().isEmpty());
         } catch (Exception e) {
         }
         return o;
@@ -99,7 +116,10 @@ public class Ai {
             }
             if (body.has("baseline")) c.put("baseline", body.opt("baseline"));
             String ak = body.optString("api_key", "");
-            if (!ak.isEmpty()) c.put("api_key", ak);
+            if (!ak.isEmpty()) {
+                String enc = Sec.enc(ak);
+                c.put("api_key", enc != null ? enc : ak);
+            }
             saveCfg(c);
             return new JSONObject().put("ok", true);
         } catch (Exception e) {
@@ -414,7 +434,7 @@ public class Ai {
         c.setRequestMethod("POST");
         c.setDoOutput(true);
         c.setRequestProperty("Content-Type", "application/json");
-        c.setRequestProperty("Authorization", "Bearer " + cfg.optString("api_key").trim());
+        c.setRequestProperty("Authorization", "Bearer " + apiKey().trim());
         JSONObject body = new JSONObject();
         body.put("model", cfg.optString("model").trim());
         JSONArray msgs = new JSONArray();
@@ -484,7 +504,7 @@ public class Ai {
     public static JSONObject analyze() {
         JSONObject cfg = cfg();
         try {
-            if (cfg.optString("base_url").isEmpty() || cfg.optString("api_key").isEmpty() || cfg.optString("model").isEmpty()) {
+            if (cfg.optString("base_url").isEmpty() || apiKey().isEmpty() || cfg.optString("model").isEmpty()) {
                 return err("AI 未配置：请先填写 Base URL / API Key / Model 并保存");
             }
             if (!Cam.live) return err("请先连接相机（实时取景模式）");
@@ -552,7 +572,7 @@ public class Ai {
     public static JSONObject analyzeUploaded(byte[] jpg) {
         JSONObject cfg = cfg();
         try {
-            if (cfg.optString("base_url").isEmpty() || cfg.optString("api_key").isEmpty() || cfg.optString("model").isEmpty())
+            if (cfg.optString("base_url").isEmpty() || apiKey().isEmpty() || cfg.optString("model").isEmpty())
                 return err("AI 未配置：请先填写 Base URL / API Key / Model 并保存");
             if (jpg == null || jpg.length < 100) return err("手机照片为空");
             running = true;

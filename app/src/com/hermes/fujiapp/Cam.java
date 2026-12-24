@@ -85,7 +85,12 @@ public class Cam {
         try {
             SharedPreferences sp = ctx.getSharedPreferences("conn", Context.MODE_PRIVATE);
             SSID = sp.getString("ssid", "");
-            PSK = sp.getString("psk", "");
+            String pk = sp.getString("psk", "");
+            if (!pk.isEmpty() && !pk.startsWith("enc1:")) {
+                String e = Sec.enc(pk);              // 旧明文 → 加密迁移
+                if (e != null) { sp.edit().putString("psk", e).apply(); pk = e; }
+            }
+            PSK = Sec.dec(pk);
             String id = sp.getString("iden", "fujiapp");
             IDEN_NAME = id.isEmpty() ? "fujiapp" : id;
         } catch (Exception e) {
