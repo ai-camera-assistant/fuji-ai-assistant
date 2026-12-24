@@ -73,6 +73,7 @@ zgrimz/fujifilm-ptp-reference · maam00/fujikit · petabyt/libfuji (MIT) · gkoh
 这个项目是从一个 **PC 端 Web 控制台** 长出来的：PC Python + 浏览器 → WebView 壳 app → 现在的原生 app。
 演进过程见 [docs/EVOLUTION.md](docs/EVOLUTION.md)，旧 PC Web 版留档在 [legacy/pc-web/](legacy/pc-web/)。
 踩过的坑都记在 [docs/PITFALLS.md](docs/PITFALLS.md)（BLE / WiFi / PTP / EXIF / Android / 构建）。
+更大的目标（覆盖所有品牌/机型的 AI 相机助手开放计划）见 [docs/VISION.md](docs/VISION.md)。
 
 ## 参与贡献 / Contributing
 
